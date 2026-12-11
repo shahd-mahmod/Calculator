@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#28151e">
+  <meta name="description"
+    content="Shahd Scientific Calculator by SM Code. Scientific calculations directly in your browser.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Shahd · SM Code | Scientific Calculator</title>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#28151e">
+  <link rel="icon" type="image/svg+xml"
+  href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2328151e'/%3E%3Ctext x='50' y='62' text-anchor='middle' font-size='38' font-weight='bold' fill='%23f0c9b9' font-family='Arial'%3E%2B%2F%3D%3C/text%3E%3C/svg%3E">
+ <style>
+    :root {
+      --bg: #f2e9ed;
+      --body: #28151e;
+      --screen: #e9eadb;
+      --screen-text: #28352d;
+      --pink: #d9b5c1;
+      --danger: #b84d61;
+      --active: #e7b9ca
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+      background: radial-gradient(circle at 50% 10%, #ead7de, transparent 48%), var(--bg);
+      color: var(--body);
+      font-family: "Segoe UI", Arial, sans-serif
+    }
+
+    button {
+      font: inherit;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none
+    }
+
+    button:focus-visible {
+      outline: 2px solid #e9b8ca;
+      outline-offset: 2px
+    }
+
+    .calculator {
+      width: min(100%, 430px);
+      height: 100%;
+      max-height: 900px;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.6vh, 14px);
+      padding: clamp(12px, 3.2vw, 19px);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 27px;
+      background: linear-gradient(155deg, #39222d, #21121a 75%);
+      box-shadow: 0 22px 55px rgba(20, 8, 14, .25), inset 0 1px 0 rgba(255, 255, 255, .1)
+    }
+
+    .topbar {
+      flex: 0 0 auto;
+      min-height: 42px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: #f4e8ec
+    }
+
+    .brand-name {
+      font-family: Georgia, serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: .3px
+    }
+
+    .brand-name .brand-divider {
+      color: #c89aaa;
+      padding: 0 3px
+    }
+
+    .brand-name .brand-code {
+      color: #e9c7d1;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 14px;
+      letter-spacing: .5px
+    }
+
+    .brand-subtitle {
+      margin-top: 3px;
+      color: #c8aeb9;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase
+    }
+
+    .logo-mark {
+      width: 43px;
+      height: 43px;
+      flex: 0 0 43px;
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 12px;
+      background: linear-gradient(145deg, #563545, #35202b);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #f0c9b9;
+      line-height: 1.05;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1)
+    }
+
+    .logo-mark .arabic {
+      font-size: 13px;
+      font-weight: 800
+    }
+
+    .logo-mark .math {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fffaf7;
+      letter-spacing: 1px
+    }
+
+    .mode-pill {
+      padding: 7px 12px;
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 20px;
+      color: #f0dce4;
+      font-size: 10px;
+      letter-spacing: 1px;
+      background: rgba(255, 255, 255, .06)
+    }
+
+    .screen {
+      flex: 0 0 auto;
+      min-height: 125px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 13px 15px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .55);
+      border-radius: 15px;
+      background: linear-gradient(145deg, #f0f0e3, #dfe3d4);
+      box-shadow: inset 0 3px 9px rgba(38, 48, 35, .12), 0 4px 10px rgba(0, 0, 0, .15);
+      color: var(--screen-text)
+    }
+
+    .screen-top,
+    .screen-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: #657064;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px
+    }
+
+    .shift-indicator {
+      color: #a14f62;
+      font-weight: 900;
+      letter-spacing: 1.5px
+    }
+
+    .screen-expression {
+      width: 100%;
+      min-height: 25px;
+      max-height: 45px;
+      overflow: auto;
+      overflow-wrap: anywhere;
+      text-align: right;
+      font-family: Consolas, monospace;
+      font-size: clamp(15px, 4vw, 19px);
+      color: #4b5a4e;
+      scrollbar-width: none
+    }
+
+    .screen-result {
+      width: 100%;
+      min-height: 34px;
+      overflow-wrap: anywhere;
+      text-align: right;
+      font-family: Consolas, monospace;
+      font-size: clamp(25px, 7vw, 34px);
+      font-weight: 700;
+      line-height: 1.15;
+      color: #25362c
+    }
+
+    .screen-result.error {
+      color: var(--danger);
+      font-size: 15px
+    }
+
+    .screen-bottom {
+      color: #778173;
+      font-size: 9px;
+      font-weight: 500
+    }
+
+    .angle-controls {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px
+    }
+
+    .angle-button {
+      min-height: 32px;
+      border-radius: 9px;
+      background: #4a2c39;
+      border: 1px solid rgba(255, 255, 255, .12);
+      color: #d9c2cb;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px
+    }
+
+    .angle-button.active {
+      background: var(--active);
+      color: #38202b;
+      border-color: #eac5d3
+    }
+
+    .keypad {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(8, minmax(0, 1fr));
+      gap: clamp(5px, 1.4vw, 9px)
+    }
+
+    .key {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 11px;
+      background: linear-gradient(160deg, #fdf8f4, #e9dfe1);
+      color: #432a35;
+      font-size: clamp(13px, 3.8vw, 17px);
+      font-weight: 650;
+      box-shadow: 0 3px 0 #bba9ae, 0 5px 7px rgba(0, 0, 0, .17);
+      transition: transform .08s ease, box-shadow .08s ease
+    }
+
+    .key:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 transparent
+    }
+
+    .key.function {
+      background: linear-gradient(160deg, #dfc5ce, #cdaab8);
+      color: #452633;
+      font-size: clamp(11px, 3.2vw, 14px)
+    }
+
+    .key.operator {
+      background: linear-gradient(160deg, #875267, #69374c);
+      color: white;
+      font-size: 21px
+    }
+
+    .key.utility {
+      background: linear-gradient(160deg, #50313f, #3b2330);
+      color: #f4dfe7;
+      border: 1px solid rgba(255, 255, 255, .1);
+      font-size: 12px
+    }
+
+    .key.danger {
+      background: linear-gradient(160deg, #b9687a, #934456);
+      color: white
+    }
+
+    .key.equals {
+      background: linear-gradient(160deg, #d9b0c0, #b77b91);
+      color: #321923;
+      font-size: 23px
+    }
+
+    .key.shift {
+      background: linear-gradient(160deg, #f0c9b9, #d99c91);
+      color: #49232b;
+      font-weight: 900;
+      letter-spacing: .5px;
+      font-size: clamp(12px, 3.4vw, 15px)
+    }
+
+    .key.shift.active {
+      background: linear-gradient(160deg, #ffe0a8, #e8ad68);
+      color: #442619;
+      box-shadow: 0 0 0 2px rgba(255, 220, 170, .35), 0 3px 0 #b77b55, 0 0 13px rgba(255, 190, 120, .35)
+    }
+
+    .key .secondary {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      font-size: 8px;
+      font-weight: 700;
+      opacity: .72;
+      pointer-events: none
+    }
+
+    .key .main-label {
+      pointer-events: none
+    }
+
+    .footer {
+      flex: 0 0 auto;
+      min-height: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #a9909b;
+      font-size: 9px;
+      letter-spacing: .8px;
+      text-align: center
+    }
+
+    @media(max-height:700px) {
+      .calculator {
+        gap: 6px;
+        padding: 9px;
+        border-radius: 20px
+      }
+
+      .screen {
+        min-height: 98px;
+        padding: 8px 11px;
+        gap: 4px
+      }
+
+      .angle-button {
+        min-height: 27px
+      }
+
+      .keypad {
+        gap: 5px
+      }
+
+      .key {
+        border-radius: 8px;
+        box-shadow: 0 2px 0 #bba9ae
+      }
+
+      .key.shift.active {
+        box-shadow: 0 0 0 1px rgba(255, 220, 170, .35), 0 2px 0 #b77b55
+      }
+
+      .footer {
+        min-height: 9px
+      }
+    }
+
+    @media(max-width:350px) {
+      .calculator {
+        padding: 8px;
+        gap: 7px
+      }
+
+      .keypad {
+        gap: 4px
+      }
+
+      .key {
+        font-size: 12px
+      }
+
+      .key.function,
+      .key.utility {
+        font-size: 10px
+      }
+
+      .brand-name {
+        font-size: 16px
+      }
+
+      .brand-name .brand-code {
+        font-size: 12px
+      }
+
+      .key .secondary {
+        top: 3px;
+        right: 3px;
+        font-size: 7px
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+
+      *,
+      *::before,
+      *::after {
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="calculator" aria-label="Shahd Scientific Calculator">
+    <header class="topbar">
+      <div>
+        <div class="brand-name">Shahd <span class="brand-divider">·</span><span class="brand-code">SM Code</span></div>
+        <div class="brand-subtitle">Scientific Calculator</div>
+      </div>
+      <div class="logo-mark" aria-label="plus slash equals logo">
+        <span class="arabic" lang="ar" dir="rtl"></span>
+        <span class="math">+/=</span>
+      </div>
+    </header>
+    <section class="screen" aria-label="Calculator screen">
+      <div class="screen-top"><span id="angleLabel">DEG</span><span id="shiftLabel" class="shift-indicator"></span><span
+          id="memoryLabel">M: OFF</span></div>
+      <div class="screen-expression" id="expression"></div>
+      <div class="screen-result" id="result" aria-live="polite" aria-atomic="true">0</div>
+      <div class="screen-bottom"><span id="status">READY</span><span>SH SCI</span></div>
+    </section>
+    <div class="angle-controls">
+      <button class="angle-button active" id="degButton" type="button">DEG</button>
+      <button class="angle-button" id="radButton" type="button">RAD</button>
+    </div>
+    <section class="keypad" id="keypad" aria-label="Calculator keys">
+      <button class="key utility" data-action="clear" type="button">AC</button>
+      <button class="key danger" data-action="delete" type="button">DEL</button>
+      <button class="key function" data-insert="(" type="button">(</button>
+      <button class="key function" data-insert=")" type="button">)</button>
+      <button class="key function" data-insert="%" type="button">%</button>
+      <button class="key function" data-insert="sin(" data-shift-insert="asin(" type="button"><span
+          class="secondary">sin⁻¹</span><span class="main-label">sin</span></button>
+      <button class="key function" data-insert="cos(" data-shift-insert="acos(" type="button"><span
+          class="secondary">cos⁻¹</span><span class="main-label">cos</span></button>
+      <button class="key function" data-insert="tan(" data-shift-insert="atan(" type="button"><span
+          class="secondary">tan⁻¹</span><span class="main-label">tan</span></button>
+      <button class="key function" data-insert="log(" data-shift-insert="10^(" type="button"><span
+          class="secondary">10ˣ</span><span class="main-label">log</span></button>
+      <button class="key function" data-insert="ln(" data-shift-insert="e^(" type="button"><span
+          class="secondary">eˣ</span><span class="main-label">ln</span></button>
+      <button class="key shift" id="shiftButton" data-action="shift" type="button" aria-pressed="false">SHIFT</button>
+      <button class="key function" data-insert="10^(" type="button">10ˣ</button>
+      <button class="key function" data-insert="e^(" type="button">eˣ</button>
+      <button class="key function" data-insert="sqrt(" type="button">√</button>
+      <button class="key function" data-insert="^" type="button">xʸ</button>
+      <button class="key" data-insert="7" type="button">7</button>
+      <button class="key" data-insert="8" type="button">8</button>
+      <button class="key" data-insert="9" type="button">9</button>
+      <button class="key operator" data-insert="/" type="button">÷</button>
+      <button class="key function" data-insert="^2" data-shift-insert="sqrt(" type="button"><span
+          class="secondary">√</span><span class="main-label">x²</span></button>
+      <button class="key" data-insert="4" type="button">4</button>
+      <button class="key" data-insert="5" type="button">5</button>
+      <button class="key" data-insert="6" type="button">6</button>
+      <button class="key operator" data-insert="*" type="button">×</button>
+      <button class="key function" data-insert="!" type="button">x!</button>
+      <button class="key" data-insert="1" type="button">1</button>
+      <button class="key" data-insert="2" type="button">2</button>
+      <button class="key" data-insert="3" type="button">3</button>
+      <button class="key operator" data-insert="-" type="button">−</button>
+      <button class="key function" data-insert="Ans" type="button">Ans</button>
+      <button class="key" data-insert="0" type="button">0</button>
+      <button class="key" data-insert="." type="button">.</button>
+      <button class="key function" data-insert="pi" type="button">π</button>
+      <button class="key operator" data-insert="+" type="button">+</button>
+      <button class="key utility" data-action="memory-add" type="button">M+</button>
+      <button class="key function" data-insert="e" type="button">e</button>
+      <button class="key utility" data-action="memory-recall" type="button">MR</button>
+      <button class="key utility" data-action="memory-clear" type="button">MC</button>
+      <button class="key utility" data-action="sign" type="button">+/−</button>
+      <button class="key equals" data-action="calculate" type="button">=</button>
+    </section>
+    <footer class="footer"> +/= &nbsp;·&nbsp; SHAHd · SM CODE &nbsp;·&nbsp; LOCAL CALCULATIONS</footer>
+  </main>
+  <script>
+    "use strict";
+    (() => {
+      const MAX_EXPRESSION_LENGTH = 180, MAX_TOKENS = 100, MAX_DEPTH = 30, MAX_RESULT = 1e308, MAX_FACTORIAL = 170;
+      const expressionElement = document.getElementById("expression"), resultElement = document.getElementById("result"), statusElement = document.getElementById("status"), angleLabel = document.getElementById("angleLabel"), memoryLabel = document.getElementById("memoryLabel"), shiftLabel = document.getElementById("shiftLabel"), degButton = document.getElementById("degButton"), radButton = document.getElementById("radButton"), shiftButton = document.getElementById("shiftButton"), keypad = document.getElementById("keypad");
+      let expression = "", answer = 0, memory = null, isDegree = true, shiftActive = false, lastResult = 0, hasResult = false;
+      const FUNCTIONS = new Set(["sin", "cos", "tan", "asin", "acos", "atan", "sqrt", "log", "ln"]);
+      function updateScreen() {expressionElement.textContent = expression || ""; angleLabel.textContent = isDegree ? "DEG" : "RAD"; memoryLabel.textContent = memory === null ? "M: OFF" : "M: ON"; degButton.classList.toggle("active", isDegree); radButton.classList.toggle("active", !isDegree); shiftButton.classList.toggle("active", shiftActive); shiftButton.setAttribute("aria-pressed", String(shiftActive)); shiftLabel.textContent = shiftActive ? "SHIFT" : "";}
+      function setShift(active) {shiftActive = active; updateScreen(); statusElement.textContent = shiftActive ? "SHIFT ACTIVE" : "READY";}
+      function showResult(value, isError = false) {resultElement.textContent = String(value); resultElement.classList.toggle("error", isError);}
+      function showError(message) {showResult(message, true); statusElement.textContent = "ERROR"; hasResult = false;}
+      function checkNumber(value) {if (typeof value !== "number" || !Number.isFinite(value)) throw new Error("Math error"); if (Math.abs(value) > MAX_RESULT) throw new Error("Number too large"); return value;}
+      function cleanTinyResult(value) {return value === 0 ? 0 : value;}
+      function formatNumber(value) {checkNumber(value); if (Object.is(value, -0)) value = 0; return String(Number(value.toPrecision(12)));}
+      function insert(value) {
+        if (typeof value !== "string") return;
+        if (hasResult) {
+          if (/^[0-9.]$/.test(value) || /^(?:sin\(|cos\(|tan\(|asin\(|acos\(|atan\(|sqrt\(|log\(|ln\(|10\^\(|e\^\(|pi|e|Ans)$/.test(value)) {
+            expression = "";
+          } else {
+            expression = formatNumber(lastResult);
+          }
+          hasResult = false;
+        }
+        if (expression.length + value.length > MAX_EXPRESSION_LENGTH) {showError("Expression too long"); return;}
+        expression += value; updateScreen(); showResult("0"); statusElement.textContent = "INPUT"; hasResult = false;
+      }
+      function clearAll() {expression = ""; setShift(false); updateScreen(); showResult("0"); statusElement.textContent = "READY"; hasResult = false;}
+      function deleteLast() {if (!expression) return; expression = expression.slice(0, -1); updateScreen(); showResult("0"); statusElement.textContent = "EDIT"; hasResult = false;}
+      function tokenize(source) {
+        if (typeof source !== "string" || !source.length) throw new Error("Enter an expression");
+        if (source.length > MAX_EXPRESSION_LENGTH) throw new Error("Expression too long");
+        const tokens = []; let index = 0;
+        while (index < source.length) {
+          const char = source[index]; if (/\s/.test(char)) {index++; continue;}
+          const remaining = source.slice(index), numberMatch = remaining.match(/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/);
+          if (numberMatch) {const value = Number(numberMatch[0]); checkNumber(value); tokens.push({type: "number", value}); index += numberMatch[0].length; continue;}
+          const identifierMatch = remaining.match(/^[a-zA-Z]+/);
+          if (identifierMatch) {const name = identifierMatch[0].toLowerCase(); if (name === "ans") tokens.push({type: "constant", value: answer}); else if (name === "pi") tokens.push({type: "constant", value: Math.PI}); else if (name === "e") tokens.push({type: "constant", value: Math.E}); else if (FUNCTIONS.has(name)) tokens.push({type: "function", value: name}); else throw new Error("Unknown function"); index += identifierMatch[0].length; continue;}
+          if ("+-*/^()!%".includes(char)) {const types = {"+": "operator", "-": "operator", "*": "operator", "/": "operator", "^": "operator", "(": "left", ")": "right", "!": "postfix", "%": "postfix"}; tokens.push({type: types[char], value: char}); index++; continue;}
+          throw new Error("Unsupported character");
+        }
+        if (tokens.length > MAX_TOKENS) throw new Error("Too many operations");
+        return addImplicitMultiplication(tokens);
+      }
+      function addImplicitMultiplication(tokens) {
+        const output = [], canEnd = t => ["number", "constant", "right", "postfix"].includes(t.type), canStart = t => ["number", "constant", "function", "left"].includes(t.type);
+        for (const current of tokens) {if (output.length) {const previous = output[output.length - 1]; if (canEnd(previous) && canStart(current) && !(previous.type === "number" && current.type === "number")) output.push({type: "operator", value: "*"});} output.push(current);}
+        if (output.length > MAX_TOKENS * 2) throw new Error("Expression too complex"); return output;
+      }
+      function factorial(value) {if (!Number.isInteger(value) || value < 0) throw new Error("Factorial needs a non-negative integer"); if (value > MAX_FACTORIAL) throw new Error("Factorial limit is 170"); let result = 1; for (let i = 2; i <= value; i++)result *= i; return checkNumber(result);}
+      function applyFunction(name, value) {
+        let result;
+        switch (name) {
+          case "sin": {const angle = isDegree ? value * Math.PI / 180 : value; result = Math.sin(angle); break;}
+          case "cos": {const angle = isDegree ? value * Math.PI / 180 : value; result = Math.cos(angle); break;}
+          case "tan": {const angle = isDegree ? value * Math.PI / 180 : value; if (Math.abs(Math.cos(angle)) < 1e-12) throw new Error("Undefined tangent"); result = Math.tan(angle); break;}
+          case "asin": if (value < -1 || value > 1) throw new Error("asin domain: -1 to 1"); result = Math.asin(value); if (isDegree) result *= 180 / Math.PI; break;
+          case "acos": if (value < -1 || value > 1) throw new Error("acos domain: -1 to 1"); result = Math.acos(value); if (isDegree) result *= 180 / Math.PI; break;
+          case "atan": result = Math.atan(value); if (isDegree) result *= 180 / Math.PI; break;
+          case "sqrt": if (value < 0) throw new Error("Invalid square root"); result = Math.sqrt(value); break;
+          case "log": if (value <= 0) throw new Error("log needs a positive number"); result = Math.log10(value); break;
+          case "ln": if (value <= 0) throw new Error("ln needs a positive number"); result = Math.log(value); break;
+          default: throw new Error("Function not supported");
+        }
+        return checkNumber(cleanTinyResult(result));
+      }
+      function parse(tokens) {
+        let position = 0, depth = 0;
+        function peek() {return tokens[position] || null;} function consume() {return tokens[position++] || null;}
+        function parseExpression(minBindingPower = 0) {
+          depth++; if (depth > MAX_DEPTH) {depth--; throw new Error("Expression nesting too deep");}
+          try {
+            let token = consume(); if (!token) throw new Error("Incomplete expression"); let left;
+            if (token.type === "number" || token.type === "constant") left = token.value;
+            else if (token.type === "operator" && (token.value === "+" || token.value === "-")) {const operand = parseExpression(35); left = token.value === "-" ? -operand : operand;}
+            else if (token.type === "left") {left = parseExpression(0); if (!peek() || peek().type !== "right") throw new Error("Missing closing parenthesis"); consume();}
+            else if (token.type === "function") {if (!peek() || peek().type !== "left") throw new Error("Function needs parentheses"); consume(); const argument = parseExpression(0); if (!peek() || peek().type !== "right") throw new Error("Missing function parenthesis"); consume(); left = applyFunction(token.value, argument);}
+            else throw new Error("Unexpected input");
+            left = checkNumber(left);
+            while (peek()) {
+              const next = peek();
+              if (next.type === "postfix") {if (50 < minBindingPower) break; consume(); if (next.value === "!") left = factorial(left); else if (next.value === "%") left /= 100; left = checkNumber(left); continue;}
+              if (next.type !== "operator") break;
+              const precedence = {"+": 10, "-": 10, "*": 20, "/": 20, "^": 40}[next.value]; if (precedence === undefined || precedence < minBindingPower) break;
+              consume(); const right = parseExpression(next.value === "^" ? precedence : precedence + 1);
+              switch (next.value) {case "+": left += right; break; case "-": left -= right; break; case "*": left *= right; break; case "/": if (right === 0) throw new Error("Cannot divide by zero"); left /= right; break; case "^": if (Math.abs(right) > 10000) throw new Error("Exponent too large"); left = Math.pow(left, right); break;}
+              left = checkNumber(left);
+            }
+            return left;
+          } finally {depth--;}
+        }
+        const result = parseExpression(0); if (position !== tokens.length) throw new Error("Invalid expression"); return checkNumber(result);
+      }
+      function calculate() {
+        try {
+          const tokens = tokenize(expression), value = parse(tokens), formatted = formatNumber(value);
+          answer = value; lastResult = value; hasResult = true; showResult(formatted); statusElement.textContent = "COMPLETE"; updateScreen();
+        } catch (error) {showError(error instanceof Error ? error.message : "Calculation error");}
+      }
+      function getCurrentValue() {if (hasResult) return lastResult; if (!expression.trim()) throw new Error("No result to store"); return parse(tokenize(expression));}
+      function memoryAdd() {try {const value = getCurrentValue(), nextMemory = (memory === null ? 0 : memory) + value; memory = checkNumber(nextMemory); updateScreen(); statusElement.textContent = "MEMORY SAVED";} catch (error) {showError(error.message || "Memory error");} }
+      function memoryRecall() {if (memory === null) {showError("Memory is empty"); return;} insert(formatNumber(memory));}
+      function memoryClear() {memory = null; updateScreen(); statusElement.textContent = "MEMORY CLEARED";}
+      function changeAngleMode(degrees) {isDegree = degrees; updateScreen(); statusElement.textContent = isDegree ? "DEGREE MODE" : "RADIAN MODE";}
+      function changeSign() {if (hasResult) {expression = formatNumber(lastResult); hasResult = false;} if (!expression) {insert("-"); return;} if (expression.length + 3 <= MAX_EXPRESSION_LENGTH) {expression = "-(" + expression + ")"; updateScreen(); showResult("0"); statusElement.textContent = "SIGN CHANGED"; hasResult = false;} }
+      function handleKeyInsert(button) {const normalValue = button.dataset.insert, shiftedValue = button.dataset.shiftInsert; if (shiftActive) {if (shiftedValue) {setShift(false); insert(shiftedValue); return;} setShift(false);} if (typeof normalValue === "string") insert(normalValue);}
+      keypad.addEventListener("click", event => {
+        const button = event.target.closest("button"); if (!button || !keypad.contains(button)) return; const action = button.dataset.action;
+        if (action === "shift") {setShift(!shiftActive); return;}
+        if (typeof button.dataset.insert === "string") {handleKeyInsert(button); return;}
+        if (shiftActive) setShift(false);
+        switch (action) {case "clear": clearAll(); break; case "delete": deleteLast(); break; case "calculate": calculate(); break; case "memory-add": memoryAdd(); break; case "memory-recall": memoryRecall(); break; case "memory-clear": memoryClear(); break; case "sign": changeSign(); break;}
+      });
+      degButton.addEventListener("click", () => {setShift(false); changeAngleMode(true);});
+      radButton.addEventListener("click", () => {setShift(false); changeAngleMode(false);});
+      document.addEventListener("keydown", event => {
+        if (event.ctrlKey || event.metaKey || event.altKey) return; const key = event.key;
+        if (/^[0-9.]$/.test(key)) {if (shiftActive) setShift(false); insert(key); return;}
+        if (["+", "-", "*", "/", "^", "(", ")", "%", "!"].includes(key)) {if (shiftActive) setShift(false); insert(key); return;}
+        if (key === "Enter" || key === "=") {event.preventDefault(); setShift(false); calculate(); return;}
+        if (key === "Backspace") {event.preventDefault(); setShift(false); deleteLast(); return;}
+        if (key === "Escape") clearAll();
+      });
+      changeAngleMode(true); setShift(false); showResult("0"); statusElement.textContent = "READY";
+    })();
+  </script>
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .catch(error => {
+          console.error("Service Worker registration failed:", error);
+        });
+    });
+  }
+</script>
+</body>
+
+</html>
